@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "hisse",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "description": "Put the website or app in your folder online with Hisse. Your assistant prepares it, uploads it, fixes failed builds and gives you its address.",
   "author": {
     "name": "Limoth Investments",
