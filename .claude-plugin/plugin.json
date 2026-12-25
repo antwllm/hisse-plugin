@@ -1,0 +1,23 @@
+{
+  "name": "hisse",
+  "displayName": "Hisse",
+  "version": "0.3.0",
+  "description": "Put the website or app in your folder online with Hisse. Your assistant prepares it, uploads it, fixes failed builds and gives you its address.",
+  "author": {
+    "name": "Limoth Investments",
+    "email": "contact@hisse.fr",
+    "url": "https://www.hisse.fr"
+  },
+  "homepage": "https://www.hisse.fr/assistants",
+  "license": "MIT",
+  "keywords": [
+    "deploy",
+    "hosting",
+    "website",
+    "docker",
+    "custom-domain",
+    "french"
+  ],
+  "repository": "https://github.com/antwllm/hisse-plugin",
+  "privacyPolicyUrl": "https://www.hisse.fr/confidentialite"
+}

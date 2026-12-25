@@ -1,0 +1,20 @@
+{
+  "name": "hisse",
+  "interface": {
+    "displayName": "Hisse"
+  },
+  "plugins": [
+    {
+      "name": "hisse",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

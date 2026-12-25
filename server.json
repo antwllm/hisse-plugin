@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "fr.hisse/hisse",
+  "title": "Hisse",
+  "description": "Put the website or app in your folder online and get its address.",
+  "version": "0.3.0",
+  "websiteUrl": "https://www.hisse.fr",
+  "icons": [
+    {
+      "src": "https://www.hisse.fr/logo-512.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.hisse.fr/mcp"
+    }
+  ]
+}

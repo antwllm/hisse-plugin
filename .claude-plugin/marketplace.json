@@ -1,0 +1,15 @@
+{
+  "name": "hisse",
+  "owner": {
+    "name": "Limoth Investments",
+    "email": "contact@hisse.fr"
+  },
+  "description": "Hisse plugin",
+  "plugins": [
+    {
+      "name": "hisse",
+      "source": "./",
+      "description": "Put the website or app in your folder online with Hisse. Your assistant prepares it, uploads it, fixes failed builds and gives you its address."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "hisse",
+  "version": "0.3.0",
+  "description": "Put the website or app in your folder online with Hisse. Your assistant prepares it, uploads it, fixes failed builds and gives you its address.",
+  "mcpServers": {
+    "hisse": {
+      "type": "http",
+      "url": "https://mcp.hisse.fr/mcp"
+    }
+  }
+}
