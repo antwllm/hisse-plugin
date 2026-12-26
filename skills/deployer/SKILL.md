@@ -12,11 +12,14 @@ peux pas décider : le nom du site, et les valeurs secrètes que tu ne trouves p
 
 ## Les deux règles de la plateforme
 
-1. Un fichier `Dockerfile` à la racine du projet.
+1. Un fichier `Dockerfile` à la racine du projet. Un site de pages simples s'en passe : avec un `index.html` à la racine
+   et sans `package.json`, Hisse fournit le serveur.
 2. L'application écoute sur le port **8080**, sur toutes les interfaces (`0.0.0.0`). La variable `PORT=8080` est
    fournie au démarrage.
 
-Le site tourne sans privilège : pas de port en dessous de 1024, pas d'écriture garantie hors de `/tmp`. Limites de
+Le site tourne sans privilège : pas de port en dessous de 1024, pas de changement de propriétaire de fichiers, pas
+d'écriture garantie hors de `/tmp`. L'image `nginx` officielle plante pour cette raison : prends
+`nginxinc/nginx-unprivileged` (port 8080) ou `caddy`. Limites de
 l'offre actuelle : 256 Mo de mémoire, un demi-processeur, **aucun disque persistant** (ce qui est écrit sur place
 disparaît au redémarrage) et pas de base de données hébergée.
 
@@ -97,7 +100,9 @@ Dresse aussi la liste de ce qu'il faudra fournir :
 Écris le `Dockerfile` (et un `.dockerignore` avec `node_modules`, `.git`, `.next`, `.env*`). S'il en existe déjà un, garde-le
 et corrige seulement ce qui contredit les deux règles. Modèles :
 
-Statique sans compilation :
+Statique sans compilation : n'écris rien, Hisse fournit le serveur (`/contact` ouvre `contact.html`, et `404.html` sert de
+page d'erreur). Tout le dossier devient public, sauf les fichiers cachés, `.pem`, `.key` et `.sql` : retire d'abord ce qui
+ne doit pas être lu (notes, brouillons, exports de données). Si le site a besoin d'un réglage à lui (renvois, en-têtes), écris le `Dockerfile` :
 ```dockerfile
 FROM caddy:2-alpine
 COPY . /srv
@@ -196,6 +201,23 @@ Elle envoie le dossier du projet à Hisse, sans les dépendances, l'historique G
 une adresse qui ne commence pas par `https://api.hisse.fr/`. L'adresse ne sert qu'une fois et expire au bout de quinze
 minutes : en cas d'erreur d'envoi, rappelle `preparer_envoi`.
 
+**Sans terminal, ou si cette adresse n'est pas joignable** (un assistant en ligne au réseau limité, par exemple), envoie les
+fichiers un par un avec le même déploiement. Ne demande pas à l'utilisateur de changer ses réglages réseau :
+
+1. `envoyer_fichier` pour chaque fichier texte (pages, styles, scripts, SVG), tel quel, en `utf8`. Au-delà de 60 000
+   caractères, découpe-le en morceaux numérotés.
+2. `importer_url` pour les polices et les images publiques, avec l'adresse https directe du fichier. Les polices libres sont
+   par exemple sur `https://cdn.jsdelivr.net/npm/@fontsource/inter/files/inter-latin-400-normal.woff2`.
+3. `ouvrir_depot` pour les photos et les PDF de l'utilisateur, que tu ne peux pas envoyer toi-même. Une zone s'affiche dans la conversation :
+   demande-lui d'y déposer ses fichiers, puis attends. Fais-le avant d'écrire les pages, pour y mettre les bons noms. S'il ne voit pas la zone,
+   donne-lui l'adresse de la page qui la remplace. Si tu ne sais pas ce que montre une photo (`img-0111.jpg`, sans miniature jointe), demande-le-lui. Les fichiers
+   restent avec le site : ne les redemande pas à la mise à jour suivante. `retirer_photo` en efface un.
+4. `finaliser_envoi` : il joint les fichiers déposés, vérifie que tout est là, nomme les morceaux manquants, puis démarre la construction.
+
+Un petit fichier binaire peut passer en `base64` si ton application l'accepte. Si elle le refuse, ne cherche pas à le déguiser :
+passe par `ouvrir_depot`, ou prends une image SVG ou une image publique. Limites : 20 Mo et 500 fichiers,
+en 60 minutes. Compare l'empreinte SHA-256 renvoyée à celle de ton fichier quand tu peux la calculer.
+
 ### 6. Suivre et corriger
 
 Appelle `statut_deploiement` toutes les 10 à 20 secondes, en disant à l'utilisateur où on en est en une courte
@@ -207,7 +229,7 @@ phrase. Une première mise en ligne prend en général deux à cinq minutes (tro
 - **echec_build** : lis le journal, corrige le `Dockerfile` ou le projet, renvoie (étape 5). Causes courantes :
   fichier de verrouillage absent, dossier produit mal nommé, dépendance système manquante, script `build` qui échoue.
 - **echec_demarrage** : le site ne répond pas sur le port 8080. Causes courantes : mauvais port, écoute sur
-  `localhost`, variable manquante, plantage au lancement. Si une ancienne version existait, elle reste en ligne.
+  `localhost`, variable manquante, plantage au lancement (dont une image qui veut des droits d'administrateur). Si une ancienne version existait, elle reste en ligne.
 - **erreur_interne** ou **interrompu** : le problème vient de Hisse. Réessaie une fois, sinon dis-le simplement.
 
 Corrige et renvoie jusqu'à trois fois sans rien demander. Au troisième échec, arrête-toi : explique ce qui bloque, en

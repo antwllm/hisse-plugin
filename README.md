@@ -12,8 +12,10 @@ in your language.
 ## What you need
 
 - A Hisse account: <https://www.hisse.fr>. This plugin is free and open source. Hosting is a separate paid service.
-- An assistant that can run a command in your project folder (Claude Code, Codex, Cursor, Antigravity, VS Code...). A chat
-  without access to your files can list your sites and read their logs, but it cannot upload a project.
+- An assistant that can run a command in your project folder (Claude Code, Codex, Cursor, Antigravity, VS Code...) for a
+  project that lives on your computer. A chat without a terminal can still publish a site it writes itself: it sends the
+  text files through the Hisse tools, and Hisse fetches public fonts and images. You drop your own photos yourself, in the
+  conversation or on a page of hisse.fr.
 
 The first time, your assistant opens a page on hisse.fr where you sign in and click "Autoriser". You never paste a key or a
 password in the conversation. You can remove the access at any time from your Hisse account.
@@ -57,6 +59,13 @@ script, no package to install.
   script, and note the site name in your project's instructions file. It tells you what it changed.
 - **It uploads the project folder** with one `tar | curl` command, written in full in the skill, to a single-use address on
   `https://api.hisse.fr`. The `node_modules`, `.git` and `.next` folders and every `.env*` file stay on your computer.
+- **Without a terminal**, it sends the project files one by one through the `envoyer_fichier` tool. With `importer_url`, the
+  Hisse server downloads a public file from the address your assistant gives. `.env` files are refused.
+- **Your own photos and PDF files** go from your browser straight to `https://api.hisse.fr`, only when you press the send button of the
+  upload area. JPEG and HEIC photos are resized first, which removes the place and date they were taken. If your assistant can look at
+  pictures, the upload area also gives it a small copy of each photo, so it knows which one is which. Hisse keeps these files
+  with your site, so you do not send them again at each update, and erases them with the site or when you ask. Encrypted backups keep a copy
+  for three months at most.
 - **Environment variables** your site needs are sent to Hisse through the `definir_variables` tool, stored encrypted, and
   never returned by any tool.
 - **It connects to** `mcp.hisse.fr` (tools), `www.hisse.fr` (sign-in) and `api.hisse.fr` (upload). Nothing else.
@@ -67,6 +76,8 @@ script, no package to install.
 | `lister_sites` | Lists your sites, their address and state |
 | `creer_site` | Reserves a site name and its address |
 | `preparer_envoi` | Opens a deployment and returns a single-use upload address |
+| `envoyer_fichier`, `importer_url`, `finaliser_envoi` | Send the project file by file, import a public file, then start the build |
+| `ouvrir_depot`, `retirer_photo` | Open an area where you drop your own photos, erase one of them |
 | `statut_deploiement` | Follows a deployment, returns the build log when it fails |
 | `journaux` | Reads the last lines written by a site |
 | `definir_variables` | Sets the site's environment variables |
